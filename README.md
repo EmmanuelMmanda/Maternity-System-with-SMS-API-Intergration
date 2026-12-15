@@ -1,48 +1,50 @@
-# Getting Started with Maternity System with SMS API Intergration.
-<img src="https://github.com/EmmanuelMmanda/Maternity-System-with-SMS-API-Intergration/blob/master/maternalsgit.PNG"
-  alt="HIS"
-  width="100%"
-  title="Herbal Information System"
-  style="display: inline-block; margin: 0 auto; max-width: 700px">
+# Maternity Care
 
-# Installation Prequisities
-    -XAMPP Installed - 8.0.0 | Port 80  
-    -PHP -v8 >
-    -Mysql -v8.0 > 
-    -BeemAfrica SMS API  - [https://beem.africa/beem-api/](https://beem.africa/beem-api/)
- 
-    
-    
+A patient requests a clinic visit. The care team reviews the request, agrees on a time and saves a confirmation the patient can find in **Messages**. SMS is optional and off by default.
 
-# Installation Procedures
+[Run locally](docs/local-setup.md) · [Follow the visit](#from-request-to-confirmation) · [Review the checks](#what-was-tested)
 
-    -Clone this repo to your [C:\xampp\htdocs\ ] directory in yout Local Machine.
-    
-    -Setup your Database - [http://localhost/phpmyadmin/]
-    
-    -Create database named  "maternity "
-    
-    -Import SQL file available [ Database/maternity.sql ]
-    
-    -FullPath [[http://localhost/Maternity-Systen-with-SMS-API-Intergration/Database/maternity.sql/]]
+## From request to confirmation
 
-# Run the Project
-     -Visit [http://localhost/Maternity-Systen-with-SMS-API-Intergration ] on Your Browser.
+<table>
+<tr>
+<th width="33%">1. Request a visit</th>
+<th width="33%">2. Review the request</th>
+<th width="33%">3. Check the time</th>
+</tr>
+<tr>
+<td valign="top"><img src="docs/screens/request.png" width="100%" alt="Patient choosing an antenatal visit, preferred date and reason"></td>
+<td valign="top"><img src="docs/screens/review.png" width="100%" alt="Care team reviewing a pending request and setting the appointment time"></td>
+<td valign="top"><img src="docs/screens/confirmation.png" width="100%" alt="The patient's in-app message showing a confirmed visit at 09:30"></td>
+</tr>
+</table>
 
-     //Default Ports :80 used for Appache and :3306 for Mysql
+These are browser captures of the PHP application using fictional records. The patient can cancel a pending request. Once a care team member approves it, a second decision cannot overwrite the first.
 
-# User Credentials 
+### At the clinic
 
-      Maternals => UserName:  Avina        Pass: 12345
-      
-      Medical officer    url:"localhost/Maternity-Systen-with-SMS-API-Intergration/admin.php" 
-      
-      Medical Officer => UserName:  administrator       Pass: 12345
-       
-       
-# Project Remarks and Features
-    Visit  [http://localhost/Maternity-Systen-with-SMS-API-Intergration/readme.php]
+On a larger screen, the request and the selected patient’s details sit side by side. The team can check the most recent record without leaving the appointment.
 
+![Desktop visit review showing the date and time form beside the selected patient](docs/screens/clinic.png)
 
-   
+| Role | Start here | Main tasks |
+| --- | --- | --- |
+| Patient | [Sign in](index.php) or [create an account](register.php) | Request a visit, check its status, read messages and view personal records. |
+| Care team | [Staff sign-in](admin.php) | Filter visits, approve or decline a request, add care and child records, send reminders and open reports. |
 
+The links above open source files. To use the application, follow the [local setup guide](docs/local-setup.md).
+
+## What was tested
+
+The same 19 browser checks ran against isolated MariaDB 11.8.9 and SQLite fixtures with PHP 8.4.28. They covered both roles, registration, request replay, cancellation, conflicting decisions, confirmation links, patient isolation, records, report tables, status filters and sign-out. The responsive review covered 360, 390, 768 and 1440 CSS pixels in Chromium.
+
+Use fictional data only. These checks do not validate a clinical installation, an existing database, real SMS delivery or the optional TCPDF integration.
+
+<details>
+<summary>Original sign-in design</summary>
+
+The original sign-in artwork is preserved here for comparison.
+
+![Original patient sign-in screen over a beach photograph](maternalsgit.PNG)
+
+</details>
