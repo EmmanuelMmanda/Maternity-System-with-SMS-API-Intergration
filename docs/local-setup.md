@@ -1,6 +1,6 @@
 # Run Maternity Care locally
 
-Use an **empty, disposable database** and fictional records. The steps below keep the original archive, old connection settings and any historical data outside the web root. No SMS account is required.
+Use an **empty, disposable database** and fictional records. The steps below keep documentation and database setup files outside the web root. No SMS account is required.
 
 ## 1. Prepare the application files
 
@@ -16,7 +16,7 @@ mkdir "$site/app" "$site/sessions"
 git archive HEAD -- index.php admin.php register.php assets/figtree-latin-variable.woff2 \
   assets/OFL-Figtree.txt css/care.css css/care.js includes/access.php \
   includes/care.php includes/care-sms.php includes/logout.php includes/overview.php \
-  includes/records.php maternals/ officers/ | tar -x -C "$site/app"
+  includes/records.php includes/database.php maternals/ officers/ | tar -x -C "$site/app"
 echo "Local folder: $site"
 ```
 
@@ -24,16 +24,7 @@ Do not serve the repository root. Keep this terminal open for the next steps. Th
 
 ## 2. Set up an empty database
 
-In your local database client, create an empty database using UTF-8 (`utf8mb4`). Select it, then run the following **only in that new database**. This is the shape used for the local workflow check, not a migration for existing installations. Use InnoDB as the default storage engine.
-
-```sql
-CREATE TABLE maternals (id INTEGER PRIMARY KEY AUTO_INCREMENT,fullname TEXT,username VARCHAR(64) UNIQUE,password TEXT,email TEXT,phone TEXT,address TEXT,birth_date TEXT);
-CREATE TABLE medical_officer (id INTEGER PRIMARY KEY AUTO_INCREMENT,username VARCHAR(64) UNIQUE,password TEXT);
-CREATE TABLE appointments (id INTEGER PRIMARY KEY AUTO_INCREMENT,maternal_uname TEXT,description TEXT,req_date TEXT,stage TEXT,status INTEGER DEFAULT 0);
-CREATE TABLE notifications (id INTEGER PRIMARY KEY AUTO_INCREMENT,maternal_uname TEXT,phone TEXT,notification TEXT,appointment_date TEXT,appointment_time TEXT,sent_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
-CREATE TABLE diagnosis(id INTEGER PRIMARY KEY AUTO_INCREMENT,maternal_uname TEXT,blood_group TEXT,weight TEXT,stage TEXT,remarks TEXT);
-CREATE TABLE child(id INTEGER PRIMARY KEY AUTO_INCREMENT,child_name TEXT,maternal_uname TEXT,blood_group TEXT,weight TEXT,gender TEXT,birthdate TEXT,vaccinated TEXT,remarks TEXT);
-```
+In your local database client, create an empty database using UTF-8 (`utf8mb4`). Select it, then import [database/maternity.sql](../database/maternity.sql) **only into that new database**. The file creates six empty tables. It contains no accounts, records or administrator password. Use InnoDB as your default storage engine. This is not a migration for existing installations.
 
 Create a local database user with SELECT, INSERT, UPDATE and DELETE access to this database only. In the original terminal, enter the details. The password is read without echoing it.
 
@@ -44,15 +35,9 @@ read -rsp 'Local database password: ' CARE_DB_PASSWORD; echo
 export CARE_DB CARE_DB_USER CARE_DB_PASSWORD
 unset BEEM_KEY BEEM_SECRET BEEM_SENDER
 export CARE_SMS_ENABLED=0
-
-cat > "$site/app/includes/database.php" <<'PHP'
-<?php
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-$conn = new mysqli('127.0.0.1', getenv('CARE_DB_USER'), getenv('CARE_DB_PASSWORD'), getenv('CARE_DB'), 3306);
-PHP
 ```
 
-Change the port in the temporary connector if your local server does not use 3306. Do not commit the local connector or any credential.
+The [local connector](../includes/database.php) reads these settings from the environment and uses 127.0.0.1 on port 3306. If necessary, adjust the port only in your temporary copy. Never commit credentials.
 
 ## 3. Create a care team account
 

@@ -1,0 +1,18 @@
+# Local settings, medical records and database exports
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+*.sql
+*.sql.*
+*.dump
+*.bak
+*.csv
+*.xlsx
+*.log
+/database/*
+!/database/README.txt
+!/database/maternity.sql
